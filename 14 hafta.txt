@@ -1,0 +1,72 @@
+select avg(sut_lt) as ortalama
+from alinan_sut
+
+select*
+from alinan_sut
+where sut_lt<(select avg(sut_lt) as ortalama
+from alinan_sut)
+
+select musteri_kodu, sum(sut_tutar) as toplam
+from alinan_sut
+group by musteri_kodu
+
+select avg(toplam)
+from (select musteri_kodu, sum(sut_tutar) as toplam
+from alinan_sut
+group by musteri_kodu)
+
+SELECT alinan_sut.musteri_kodu, sut_tutar, verilen_urun.urun_tutar
+FROM alinan_sut
+INNER JOIN verilen_urun
+ON alinan_sut.musteri_kodu = verilen_urun.musteri_kodu;
+
+SELECT alinan_sut.musteri_kodu,sum(alinan_sut.sut_tutar) as toplm_sut_tutar,sum(verilen_urun.urun_tutar) as toplm_urun_tutar
+FROM alinan_sut
+INNER JOIN verilen_urun
+ON alinan_sut.musteri_kodu = verilen_urun.musteri_kodu
+group by alinan_sut.musteri_kodu
+order by alinan_sut.musteri_kodu desc
+
+SELECT alinan_sut.musteri_kodu,sum(alinan_sut.sut_tutar) as toplm_sut_tutar,sum(verilen_urun.urun_tutar) as toplam_urun_tutar
+FROM alinan_sut
+INNER JOIN verilen_urun
+ON alinan_sut.musteri_kodu = verilen_urun.musteri_kodu
+WHERE verilen_urun.musteri_kodu=202
+group by alinan_sut.musteri_kodu, 
+verilen_urun.musteri_kodu;
+
+
+
+----------------STORED PROCEDURE----------------
+create procedure musteri_hesap_getir
+@p1 int
+as
+begin
+SELECT alinan_sut.musteri_kodu,sum(alinan_sut.sut_tutar) as toplm_sut_tutar,sum(verilen_urun.urun_tutar) as toplm_urun_tutar
+FROM alinan_sut
+INNER JOIN verilen_urun
+ON alinan_sut.musteri_kodu = verilen_urun.musteri_kodu
+WHERE verilen_urun.musteri_kodu=@p1
+group by alinan_sut.musteri_kodu
+order by alinan_sut.musteri_kodu desc
+end
+
+exec musteri_hesap_getir
+@p1=203
+
+
+create procedure alacakli_bu_ay]
+(
+@tarih1 date,
+@tarih2 date
+)
+as
+begin
+SELECT sum(sut_tutar) as toplam_sut_tutar
+FROM alinan_sut
+WHERE tarih BETWEEN @tarih1 AND @tarih2;
+end
+
+exec alacakli_bu_ay
+@tarih1='2015-03-01',
+@tarih2='2015-03-30'
